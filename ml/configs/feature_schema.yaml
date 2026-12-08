@@ -1,0 +1,16 @@
+# Human-readable mirror of FEATURE_SCHEMA_VERSION in backend/app/ai/features/normalization.py.
+# Bump both together whenever feature engineering logic changes shape/meaning,
+# so ModelManager's schema-mismatch check (section 84) stays meaningful.
+version: "1.0"
+groups:
+  ANGLE: [left_elbow_angle, right_elbow_angle, left_knee_angle, right_knee_angle,
+          left_hip_angle, right_hip_angle, shoulder_angle, trunk_lean_angle]
+  FOOTWORK: [front_foot_displacement, back_foot_displacement, stride_length, stance_width, initial_movement_time]
+  BALANCE: [head_displacement, knee_symmetry_diff, hip_alignment, shoulder_alignment, trunk_lean, ankle_stability]
+  SWING: [elbow_angle_change, wrist_speed, shoulder_rotation_proxy, hand_displacement, swing_duration, peak_angular_velocity]
+  TEMPORAL: [movement_duration, active_shot_duration, backswing_duration, forward_swing_duration,
+             follow_through_duration, peak_speed_relative_time]
+notes: >
+  Actual per-model feature_list is stored in each model's metadata.json
+  (ground truth), not derived from this file at runtime. This file is
+  documentation for engineers, not consumed by the API.
