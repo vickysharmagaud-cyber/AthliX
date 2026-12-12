@@ -34,6 +34,9 @@ class PipelineResult:
     any_demo_model: bool = False
 
 
+HEAD_VARIATION_FOR_ZERO = 0.08   # torso lengths of head-offset variation that maps to a score of 0
+
+
 def run_full_pipeline(video_path: str, fps_hint: float) -> PipelineResult:
     pose_sequence = extract_pose_sequence(video_path)
     total_sampled = max(len(pose_sequence), 1)
@@ -120,8 +123,14 @@ def _derive_timing_score(features: dict) -> float:
 
 
 def _derive_head_stability_score(features: dict) -> float:
-    disp = features.get("head_displacement_mean", 0.3)
-    score = 100 - min(100, disp * 250)
+    """Transparent proxy: how much the head's offset from the shoulder centre VARIED during the shot
+    (std, in torso lengths). The mean offset is just neck length (~constant for everyone), so it is not
+    used. 0 variation -> 100; variation of HEAD_VARIATION_FOR_ZERO torso lengths or more -> 0.
+    This is a documented formula, not a coach-validated standard."""
+    variation = features.get("head_displacement_std")
+    if variation is None:
+        return 50.0
+    score = 100.0 * (1.0 - min(1.0, float(variation) / HEAD_VARIATION_FOR_ZERO))
     return float(max(0.0, min(100.0, score)))
 
 

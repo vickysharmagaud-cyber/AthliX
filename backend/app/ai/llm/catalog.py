@@ -28,7 +28,7 @@ SCORE_KEYS = {
     "timing": ("Timing score", "python_proxy_formula",
                "Formula (0-100) based on how the back-swing time compares with the whole active shot time."),
     "head_stability": ("Head stability score", "python_proxy_formula",
-                       "Formula (0-100) based on how far the head moved relative to the shoulder centre."),
+                       "Formula (0-100) based on how much the head's offset from the shoulder centre varied during the shot."),
 }
 COMPONENT_SCORE_KEYS = ["footwork", "bat_swing", "balance", "timing", "head_stability"]
 

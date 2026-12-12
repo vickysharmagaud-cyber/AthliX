@@ -44,3 +44,8 @@ The key was rejected (`LLM_AUTH_FAILED`) or the model id is unknown (`LLM_MODEL_
 
 **`relation analysis_feedback` / table missing**
 Run `alembic upgrade head` (migration `c3e5a7b9d1f4`).
+
+**Footwork / bat swing / balance scores are empty ("—")**
+No ML model exists yet (`models/<name>/v1/` is empty in a fresh checkout). Run `python scripts/train_demo_models.py`
+from the project root, check `http://localhost:8000/health` shows `models_loaded: true` for all four, then upload a
+NEW video - analyses saved earlier keep the scores they were created with.

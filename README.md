@@ -87,13 +87,7 @@ Until you have real, coach-labeled cricket video, the platform will report
 end-to-end with a clearly-marked **demo/bootstrap** model:
 
 ```bash
-cd ml/training
-python generate_bootstrap_dataset.py --n-per-shot 200
-python ../preprocessing/build_dataset.py --input ../datasets/processed/bootstrap_dataset.csv
-python train_shot_classifier.py
-python train_footwork.py
-python train_bat_swing.py
-python train_balance.py
+python scripts/train_demo_models.py      # run from the project root with the backend venv active
 ```
 This writes versioned artifacts into `models/<name>/v1/`, each flagged
 `is_demo: true` in its metadata — the UI visibly labels any prediction made

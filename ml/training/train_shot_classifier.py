@@ -14,11 +14,10 @@ import pandas as pd
 import xgboost as xgb
 
 sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))   # ml/ -> `evaluation` package
 
 from model_io import save_artifact  # noqa: E402
 from evaluation.evaluate_classifier import evaluate  # noqa: E402
-from synthetic_motion import SHOT_TYPES  # noqa: E402
 
 MODELS_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "models")
 
@@ -64,6 +63,7 @@ def main(dataset_dir: str, is_demo: bool):
     y_pred = np.argmax(probs, axis=1)
     metrics = evaluate(y_test, y_pred, list(range(len(classes))))
     metrics["class_names"] = classes
+    metrics["per_class"] = {classes[int(k)]: v for k, v in metrics["per_class"].items()}
 
     dataset_version = os.path.basename(os.path.normpath(dataset_dir))
     save_artifact(

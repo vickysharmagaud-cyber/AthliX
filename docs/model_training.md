@@ -19,6 +19,16 @@ labeling process, not from unverified automatic scores. So out of the box:
   feedback engine, the full UI) honestly, before you have real data — it is
   not, and must never be presented as, a professionally graded model.
 
+## Quickest way to get demo scores working
+```
+# project root, backend venv active
+python scripts/train_demo_models.py
+```
+This runs dataset generation, validation, the player-grouped split and all four trainers, and writes
+`models/<name>/vN/`. A running backend picks the new models up automatically (no restart); only analyses
+created AFTER that use them, so upload a new video. `http://localhost:8000/health` shows `models_loaded`.
+Scores from these demo models are placeholders trained on synthetic motion, not real assessments.
+
 ## Training on real data
 1. Collect labeled videos: a coach (or a validated scoring rubric) assigns
    `footwork_score`, `bat_swing_score`, `balance_score`, `timing_score`,

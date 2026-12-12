@@ -7,6 +7,7 @@ ML_MODEL_NOT_AVAILABLE API response.
 """
 import json
 import os
+import time
 from dataclasses import dataclass
 from typing import Optional
 
@@ -37,6 +38,7 @@ class ModelManager:
     def __init__(self, model_dir: str | None = None):
         self.model_dir = model_dir or settings.MODEL_DIR
         self._models: dict[str, LoadedModel] = {}
+        self._last_attempt: dict[str, float] = {}
 
     def load_all(self) -> None:
         for name in MODEL_NAMES:
@@ -82,10 +84,24 @@ class ModelManager:
             is_demo=meta.get("is_demo", False),
         )
 
+    def _try_lazy_load(self, name: str) -> None:
+        """A model trained AFTER the server started is picked up automatically (checked at most every 5 s),
+        so no restart is needed. Failure just means it is still unavailable."""
+        if name in self._models or time.monotonic() - self._last_attempt.get(name, -1e9) < 5.0:
+            return
+        self._last_attempt[name] = time.monotonic()
+        try:
+            self._models[name] = self._load_active_version(name)
+            logger.info(f"Loaded model '{name}' v{self._models[name].version} (picked up after startup)")
+        except ModelUnavailableError:
+            pass
+
     def is_available(self, name: str) -> bool:
+        self._try_lazy_load(name)
         return name in self._models
 
     def get(self, name: str) -> LoadedModel:
+        self._try_lazy_load(name)
         if name not in self._models:
             raise ModelUnavailableError(
                 f"Model '{name}' has not been trained yet. Train it via ml/training/train_{name}.py "
